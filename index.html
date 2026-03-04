@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Network Topology Visualizer | Amaro Barros</title>
-  <meta name="description" content="Interactive force-directed network graph visualizing a tech ecosystem. Built with D3.js v7. A portfolio project by Amaro Barros.">
-  <meta name="author" content="Amaro Barros">
+  <title>Network Topology Visualizer</title>
+  <meta name="description" content="Interactive force-directed network graph for exploring network topologies. Built with D3.js v7.">
+  <meta name="author" content="">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1102,7 +1102,7 @@
 
   <!-- Footer -->
   <footer class="footer-note fade-in fade-in-d3">
-    Built with <span>D3.js</span> &middot; Force-directed graph simulation &middot; <a href="../">amarobarros.dev</a>
+    Built with <span>D3.js</span> &middot; Force-directed graph simulation
   </footer>
 
 </div>
@@ -1126,182 +1126,202 @@
   document.documentElement.setAttribute('data-theme', saved);
 })();
 
-/* =============================================
-   DATA: Tech Ecosystem Graph
-============================================= */
-const CATEGORIES = {
-  Languages:  { color: '#22d3ee', dim: 'rgba(34,211,238,0.15)' },
-  Frontend:   { color: '#34d399', dim: 'rgba(52,211,153,0.12)' },
-  Backend:    { color: '#fbbf24', dim: 'rgba(251,191,36,0.12)' },
-  Databases:  { color: '#a78bfa', dim: 'rgba(167,139,250,0.12)' },
-  DevOps:     { color: '#fb7185', dim: 'rgba(251,113,133,0.12)' },
-  Mobile:     { color: '#38bdf8', dim: 'rgba(56,189,248,0.12)' },
+/* ═══════════════════════════════════════════════════════════════
+   CONFIGURATION — Edit this section to customize the graph
+   ═══════════════════════════════════════════════════════════════ */
+const GRAPH_CONFIG = {
+  // Graph title
+  title: 'Network Topology Visualizer',
+
+  // Node categories with their colors
+  categories: {
+    Languages:  { color: '#22d3ee', dim: 'rgba(34,211,238,0.15)' },
+    Frontend:   { color: '#34d399', dim: 'rgba(52,211,153,0.12)' },
+    Backend:    { color: '#fbbf24', dim: 'rgba(251,191,36,0.12)' },
+    Databases:  { color: '#a78bfa', dim: 'rgba(167,139,250,0.12)' },
+    DevOps:     { color: '#fb7185', dim: 'rgba(251,113,133,0.12)' },
+    Mobile:     { color: '#38bdf8', dim: 'rgba(56,189,248,0.12)' },
+  },
+
+  // Nodes in the graph
+  nodes: [
+    // Languages
+    { id: 'JavaScript',  category: 'Languages', popularity: 95, desc: 'The language of the web. Runs everywhere from browsers to servers.' },
+    { id: 'TypeScript',  category: 'Languages', popularity: 88, desc: 'Typed superset of JavaScript that compiles to plain JS.' },
+    { id: 'Python',      category: 'Languages', popularity: 90, desc: 'Versatile language for web, data science, AI, and scripting.' },
+    { id: 'Rust',        category: 'Languages', popularity: 55, desc: 'Systems language focused on safety, speed, and concurrency.' },
+    { id: 'Go',          category: 'Languages', popularity: 65, desc: 'Statically typed language by Google, great for backends and CLIs.' },
+    { id: 'Java',        category: 'Languages', popularity: 75, desc: 'Enterprise-grade, platform-independent language with huge ecosystem.' },
+    { id: 'C#',          category: 'Languages', popularity: 60, desc: 'Microsoft language powering .NET, Unity, and enterprise systems.' },
+    { id: 'Ruby',        category: 'Languages', popularity: 40, desc: 'Dynamic language optimized for developer happiness.' },
+    { id: 'Swift',       category: 'Languages', popularity: 50, desc: 'Apple language for iOS, macOS, watchOS, and tvOS development.' },
+    { id: 'Kotlin',      category: 'Languages', popularity: 52, desc: 'Modern language for Android and JVM-based development.' },
+
+    // Frontend
+    { id: 'React',       category: 'Frontend',  popularity: 92, desc: 'Component-based UI library by Meta for building interfaces.' },
+    { id: 'Angular',     category: 'Frontend',  popularity: 70, desc: 'Full-featured framework by Google for enterprise web apps.' },
+    { id: 'Vue',         category: 'Frontend',  popularity: 68, desc: 'Progressive framework for building user interfaces.' },
+    { id: 'Svelte',      category: 'Frontend',  popularity: 48, desc: 'Compiler that generates minimal framework-less JavaScript.' },
+    { id: 'Next.js',     category: 'Frontend',  popularity: 82, desc: 'React framework for production with SSR and static generation.' },
+    { id: 'Nuxt',        category: 'Frontend',  popularity: 45, desc: 'Vue framework for server-side rendering and static sites.' },
+    { id: 'Astro',       category: 'Frontend',  popularity: 42, desc: 'Content-focused framework with zero-JS output by default.' },
+    { id: 'Tailwind',    category: 'Frontend',  popularity: 78, desc: 'Utility-first CSS framework for rapid UI development.' },
+
+    // Backend
+    { id: 'Node.js',     category: 'Backend',   popularity: 85, desc: 'JavaScript runtime built on V8 for server-side applications.' },
+    { id: 'Django',      category: 'Backend',   popularity: 58, desc: 'High-level Python web framework with batteries included.' },
+    { id: 'Flask',       category: 'Backend',   popularity: 48, desc: 'Lightweight Python micro-framework for web applications.' },
+    { id: 'Express',     category: 'Backend',   popularity: 75, desc: 'Minimal and flexible Node.js web application framework.' },
+    { id: 'FastAPI',     category: 'Backend',   popularity: 55, desc: 'Modern Python API framework with automatic OpenAPI docs.' },
+    { id: 'Spring Boot', category: 'Backend',   popularity: 62, desc: 'Java framework for production-grade applications.' },
+    { id: '.NET',        category: 'Backend',   popularity: 58, desc: 'Microsoft cross-platform framework for building modern apps.' },
+
+    // Databases
+    { id: 'PostgreSQL',  category: 'Databases', popularity: 80, desc: 'Advanced open-source relational database with rich features.' },
+    { id: 'MongoDB',     category: 'Databases', popularity: 65, desc: 'Document-oriented NoSQL database for flexible schemas.' },
+    { id: 'Redis',       category: 'Databases', popularity: 70, desc: 'In-memory data store used as cache and message broker.' },
+    { id: 'MySQL',       category: 'Databases', popularity: 72, desc: 'Most popular open-source relational database.' },
+    { id: 'SQLite',      category: 'Databases', popularity: 50, desc: 'Self-contained serverless SQL database engine.' },
+    { id: 'DynamoDB',    category: 'Databases', popularity: 45, desc: 'AWS managed NoSQL database for high-performance apps.' },
+
+    // DevOps
+    { id: 'Docker',      category: 'DevOps',    popularity: 88, desc: 'Container platform for building, shipping, and running apps.' },
+    { id: 'Kubernetes',  category: 'DevOps',    popularity: 75, desc: 'Container orchestration for automating deployment and scaling.' },
+    { id: 'AWS',         category: 'DevOps',    popularity: 85, desc: 'Amazon cloud platform with 200+ services.' },
+    { id: 'GitHub Actions', category: 'DevOps', popularity: 68, desc: 'CI/CD automation integrated with GitHub repositories.' },
+    { id: 'Terraform',   category: 'DevOps',    popularity: 55, desc: 'Infrastructure as code for provisioning cloud resources.' },
+    { id: 'Nginx',       category: 'DevOps',    popularity: 72, desc: 'High-performance web server, reverse proxy, and load balancer.' },
+
+    // Mobile
+    { id: 'React Native',    category: 'Mobile', popularity: 70, desc: 'Cross-platform mobile framework using React and JavaScript.' },
+    { id: 'Flutter',         category: 'Mobile', popularity: 65, desc: 'Google UI toolkit for natively compiled mobile apps.' },
+    { id: 'SwiftUI',         category: 'Mobile', popularity: 48, desc: 'Apple declarative UI framework for all Apple platforms.' },
+    { id: 'Jetpack Compose', category: 'Mobile', popularity: 45, desc: 'Modern Android UI toolkit with Kotlin.' },
+  ],
+
+  // Connections between nodes
+  links: [
+    // Language -> Framework connections
+    { source: 'JavaScript', target: 'React',       strength: 0.9 },
+    { source: 'JavaScript', target: 'Angular',     strength: 0.7 },
+    { source: 'JavaScript', target: 'Vue',         strength: 0.8 },
+    { source: 'JavaScript', target: 'Svelte',      strength: 0.6 },
+    { source: 'JavaScript', target: 'Node.js',     strength: 0.95 },
+    { source: 'JavaScript', target: 'Express',     strength: 0.8 },
+    { source: 'JavaScript', target: 'React Native', strength: 0.7 },
+
+    { source: 'TypeScript', target: 'Angular',     strength: 0.95 },
+    { source: 'TypeScript', target: 'React',       strength: 0.85 },
+    { source: 'TypeScript', target: 'Next.js',     strength: 0.9 },
+    { source: 'TypeScript', target: 'Vue',         strength: 0.6 },
+    { source: 'TypeScript', target: 'Svelte',      strength: 0.5 },
+    { source: 'TypeScript', target: 'Node.js',     strength: 0.8 },
+    { source: 'TypeScript', target: 'Astro',       strength: 0.5 },
+
+    { source: 'Python', target: 'Django',    strength: 0.9 },
+    { source: 'Python', target: 'Flask',     strength: 0.85 },
+    { source: 'Python', target: 'FastAPI',   strength: 0.8 },
+
+    { source: 'Java', target: 'Spring Boot',      strength: 0.95 },
+    { source: 'Java', target: 'Kotlin',           strength: 0.6 },
+    { source: 'Kotlin', target: 'Spring Boot',    strength: 0.5 },
+    { source: 'Kotlin', target: 'Jetpack Compose', strength: 0.95 },
+
+    { source: 'C#', target: '.NET',    strength: 0.95 },
+    { source: 'Swift', target: 'SwiftUI', strength: 0.95 },
+    { source: 'Ruby', target: 'Node.js',  strength: 0.3 },
+
+    // Frontend ecosystem
+    { source: 'React', target: 'Next.js',       strength: 0.95 },
+    { source: 'React', target: 'React Native',  strength: 0.85 },
+    { source: 'React', target: 'Tailwind',      strength: 0.6 },
+    { source: 'Vue', target: 'Nuxt',            strength: 0.95 },
+    { source: 'Vue', target: 'Tailwind',        strength: 0.5 },
+    { source: 'Svelte', target: 'Tailwind',     strength: 0.4 },
+    { source: 'Astro', target: 'React',         strength: 0.4 },
+    { source: 'Astro', target: 'Vue',           strength: 0.3 },
+    { source: 'Astro', target: 'Svelte',        strength: 0.3 },
+    { source: 'Angular', target: 'Tailwind',    strength: 0.3 },
+
+    // Backend -> DB connections
+    { source: 'Node.js', target: 'MongoDB',     strength: 0.7 },
+    { source: 'Node.js', target: 'PostgreSQL',  strength: 0.65 },
+    { source: 'Node.js', target: 'Redis',       strength: 0.6 },
+    { source: 'Node.js', target: 'MySQL',       strength: 0.5 },
+    { source: 'Express', target: 'Node.js',     strength: 0.9 },
+
+    { source: 'Django', target: 'PostgreSQL',   strength: 0.85 },
+    { source: 'Django', target: 'MySQL',        strength: 0.6 },
+    { source: 'Django', target: 'SQLite',       strength: 0.7 },
+    { source: 'Flask', target: 'PostgreSQL',    strength: 0.6 },
+    { source: 'Flask', target: 'SQLite',        strength: 0.65 },
+    { source: 'FastAPI', target: 'PostgreSQL',  strength: 0.7 },
+    { source: 'FastAPI', target: 'MongoDB',     strength: 0.5 },
+
+    { source: 'Spring Boot', target: 'PostgreSQL', strength: 0.75 },
+    { source: 'Spring Boot', target: 'MySQL',      strength: 0.7 },
+    { source: 'Spring Boot', target: 'Redis',      strength: 0.5 },
+    { source: '.NET', target: 'PostgreSQL',    strength: 0.6 },
+    { source: '.NET', target: 'MySQL',         strength: 0.55 },
+    { source: '.NET', target: 'Redis',         strength: 0.45 },
+
+    // DevOps connections
+    { source: 'Docker', target: 'Kubernetes',    strength: 0.95 },
+    { source: 'Docker', target: 'AWS',           strength: 0.7 },
+    { source: 'Docker', target: 'Nginx',         strength: 0.6 },
+    { source: 'Docker', target: 'Node.js',       strength: 0.5 },
+    { source: 'Docker', target: 'Django',        strength: 0.4 },
+    { source: 'Docker', target: 'Spring Boot',   strength: 0.5 },
+
+    { source: 'Kubernetes', target: 'AWS',       strength: 0.8 },
+    { source: 'Kubernetes', target: 'Terraform', strength: 0.7 },
+    { source: 'Kubernetes', target: 'Nginx',     strength: 0.5 },
+
+    { source: 'AWS', target: 'DynamoDB',          strength: 0.9 },
+    { source: 'AWS', target: 'Terraform',         strength: 0.85 },
+    { source: 'AWS', target: 'GitHub Actions',    strength: 0.5 },
+
+    { source: 'GitHub Actions', target: 'Docker', strength: 0.7 },
+    { source: 'GitHub Actions', target: 'Node.js', strength: 0.5 },
+    { source: 'GitHub Actions', target: 'Next.js', strength: 0.4 },
+
+    { source: 'Terraform', target: 'Nginx',     strength: 0.4 },
+
+    // Mobile
+    { source: 'Flutter', target: 'Kotlin',       strength: 0.3 },
+    { source: 'Flutter', target: 'Swift',        strength: 0.3 },
+    { source: 'React Native', target: 'Node.js', strength: 0.4 },
+
+    // Cross-cutting
+    { source: 'Rust', target: 'Docker',          strength: 0.3 },
+    { source: 'Go', target: 'Docker',            strength: 0.6 },
+    { source: 'Go', target: 'Kubernetes',        strength: 0.7 },
+    { source: 'Go', target: 'Terraform',         strength: 0.5 },
+
+    { source: 'Redis', target: 'Docker',         strength: 0.5 },
+    { source: 'PostgreSQL', target: 'Docker',    strength: 0.5 },
+    { source: 'MongoDB', target: 'Docker',       strength: 0.45 },
+
+    { source: 'Next.js', target: 'Tailwind',    strength: 0.6 },
+    { source: 'Nuxt', target: 'Tailwind',       strength: 0.5 },
+
+    { source: 'Nginx', target: 'Node.js',       strength: 0.55 },
+    { source: 'Nginx', target: 'Django',        strength: 0.5 },
+    { source: 'Nginx', target: 'Flask',         strength: 0.45 },
+  ],
+
+  // Physics simulation settings
+  physics: {
+    chargeStrength: -300,
+    linkDistance: 120,
+    collisionRadius: 35
+  }
 };
 
-const NODES_DATA = [
-  // Languages
-  { id: 'JavaScript',  category: 'Languages', popularity: 95, desc: 'The language of the web. Runs everywhere from browsers to servers.' },
-  { id: 'TypeScript',  category: 'Languages', popularity: 88, desc: 'Typed superset of JavaScript that compiles to plain JS.' },
-  { id: 'Python',      category: 'Languages', popularity: 90, desc: 'Versatile language for web, data science, AI, and scripting.' },
-  { id: 'Rust',        category: 'Languages', popularity: 55, desc: 'Systems language focused on safety, speed, and concurrency.' },
-  { id: 'Go',          category: 'Languages', popularity: 65, desc: 'Statically typed language by Google, great for backends and CLIs.' },
-  { id: 'Java',        category: 'Languages', popularity: 75, desc: 'Enterprise-grade, platform-independent language with huge ecosystem.' },
-  { id: 'C#',          category: 'Languages', popularity: 60, desc: 'Microsoft language powering .NET, Unity, and enterprise systems.' },
-  { id: 'Ruby',        category: 'Languages', popularity: 40, desc: 'Dynamic language optimized for developer happiness.' },
-  { id: 'Swift',       category: 'Languages', popularity: 50, desc: 'Apple language for iOS, macOS, watchOS, and tvOS development.' },
-  { id: 'Kotlin',      category: 'Languages', popularity: 52, desc: 'Modern language for Android and JVM-based development.' },
-
-  // Frontend
-  { id: 'React',       category: 'Frontend',  popularity: 92, desc: 'Component-based UI library by Meta for building interfaces.' },
-  { id: 'Angular',     category: 'Frontend',  popularity: 70, desc: 'Full-featured framework by Google for enterprise web apps.' },
-  { id: 'Vue',         category: 'Frontend',  popularity: 68, desc: 'Progressive framework for building user interfaces.' },
-  { id: 'Svelte',      category: 'Frontend',  popularity: 48, desc: 'Compiler that generates minimal framework-less JavaScript.' },
-  { id: 'Next.js',     category: 'Frontend',  popularity: 82, desc: 'React framework for production with SSR and static generation.' },
-  { id: 'Nuxt',        category: 'Frontend',  popularity: 45, desc: 'Vue framework for server-side rendering and static sites.' },
-  { id: 'Astro',       category: 'Frontend',  popularity: 42, desc: 'Content-focused framework with zero-JS output by default.' },
-  { id: 'Tailwind',    category: 'Frontend',  popularity: 78, desc: 'Utility-first CSS framework for rapid UI development.' },
-
-  // Backend
-  { id: 'Node.js',     category: 'Backend',   popularity: 85, desc: 'JavaScript runtime built on V8 for server-side applications.' },
-  { id: 'Django',      category: 'Backend',   popularity: 58, desc: 'High-level Python web framework with batteries included.' },
-  { id: 'Flask',       category: 'Backend',   popularity: 48, desc: 'Lightweight Python micro-framework for web applications.' },
-  { id: 'Express',     category: 'Backend',   popularity: 75, desc: 'Minimal and flexible Node.js web application framework.' },
-  { id: 'FastAPI',     category: 'Backend',   popularity: 55, desc: 'Modern Python API framework with automatic OpenAPI docs.' },
-  { id: 'Spring Boot', category: 'Backend',   popularity: 62, desc: 'Java framework for production-grade applications.' },
-  { id: '.NET',        category: 'Backend',   popularity: 58, desc: 'Microsoft cross-platform framework for building modern apps.' },
-
-  // Databases
-  { id: 'PostgreSQL',  category: 'Databases', popularity: 80, desc: 'Advanced open-source relational database with rich features.' },
-  { id: 'MongoDB',     category: 'Databases', popularity: 65, desc: 'Document-oriented NoSQL database for flexible schemas.' },
-  { id: 'Redis',       category: 'Databases', popularity: 70, desc: 'In-memory data store used as cache and message broker.' },
-  { id: 'MySQL',       category: 'Databases', popularity: 72, desc: 'Most popular open-source relational database.' },
-  { id: 'SQLite',      category: 'Databases', popularity: 50, desc: 'Self-contained serverless SQL database engine.' },
-  { id: 'DynamoDB',    category: 'Databases', popularity: 45, desc: 'AWS managed NoSQL database for high-performance apps.' },
-
-  // DevOps
-  { id: 'Docker',      category: 'DevOps',    popularity: 88, desc: 'Container platform for building, shipping, and running apps.' },
-  { id: 'Kubernetes',  category: 'DevOps',    popularity: 75, desc: 'Container orchestration for automating deployment and scaling.' },
-  { id: 'AWS',         category: 'DevOps',    popularity: 85, desc: 'Amazon cloud platform with 200+ services.' },
-  { id: 'GitHub Actions', category: 'DevOps', popularity: 68, desc: 'CI/CD automation integrated with GitHub repositories.' },
-  { id: 'Terraform',   category: 'DevOps',    popularity: 55, desc: 'Infrastructure as code for provisioning cloud resources.' },
-  { id: 'Nginx',       category: 'DevOps',    popularity: 72, desc: 'High-performance web server, reverse proxy, and load balancer.' },
-
-  // Mobile
-  { id: 'React Native',    category: 'Mobile', popularity: 70, desc: 'Cross-platform mobile framework using React and JavaScript.' },
-  { id: 'Flutter',         category: 'Mobile', popularity: 65, desc: 'Google UI toolkit for natively compiled mobile apps.' },
-  { id: 'SwiftUI',         category: 'Mobile', popularity: 48, desc: 'Apple declarative UI framework for all Apple platforms.' },
-  { id: 'Jetpack Compose', category: 'Mobile', popularity: 45, desc: 'Modern Android UI toolkit with Kotlin.' },
-];
-
-const LINKS_DATA = [
-  // Language -> Framework connections
-  { source: 'JavaScript', target: 'React',       strength: 0.9 },
-  { source: 'JavaScript', target: 'Angular',     strength: 0.7 },
-  { source: 'JavaScript', target: 'Vue',         strength: 0.8 },
-  { source: 'JavaScript', target: 'Svelte',      strength: 0.6 },
-  { source: 'JavaScript', target: 'Node.js',     strength: 0.95 },
-  { source: 'JavaScript', target: 'Express',     strength: 0.8 },
-  { source: 'JavaScript', target: 'React Native', strength: 0.7 },
-
-  { source: 'TypeScript', target: 'Angular',     strength: 0.95 },
-  { source: 'TypeScript', target: 'React',       strength: 0.85 },
-  { source: 'TypeScript', target: 'Next.js',     strength: 0.9 },
-  { source: 'TypeScript', target: 'Vue',         strength: 0.6 },
-  { source: 'TypeScript', target: 'Svelte',      strength: 0.5 },
-  { source: 'TypeScript', target: 'Node.js',     strength: 0.8 },
-  { source: 'TypeScript', target: 'Astro',       strength: 0.5 },
-
-  { source: 'Python', target: 'Django',    strength: 0.9 },
-  { source: 'Python', target: 'Flask',     strength: 0.85 },
-  { source: 'Python', target: 'FastAPI',   strength: 0.8 },
-
-  { source: 'Java', target: 'Spring Boot',      strength: 0.95 },
-  { source: 'Java', target: 'Kotlin',           strength: 0.6 },
-  { source: 'Kotlin', target: 'Spring Boot',    strength: 0.5 },
-  { source: 'Kotlin', target: 'Jetpack Compose', strength: 0.95 },
-
-  { source: 'C#', target: '.NET',    strength: 0.95 },
-  { source: 'Swift', target: 'SwiftUI', strength: 0.95 },
-  { source: 'Ruby', target: 'Node.js',  strength: 0.3 },
-
-  // Frontend ecosystem
-  { source: 'React', target: 'Next.js',       strength: 0.95 },
-  { source: 'React', target: 'React Native',  strength: 0.85 },
-  { source: 'React', target: 'Tailwind',      strength: 0.6 },
-  { source: 'Vue', target: 'Nuxt',            strength: 0.95 },
-  { source: 'Vue', target: 'Tailwind',        strength: 0.5 },
-  { source: 'Svelte', target: 'Tailwind',     strength: 0.4 },
-  { source: 'Astro', target: 'React',         strength: 0.4 },
-  { source: 'Astro', target: 'Vue',           strength: 0.3 },
-  { source: 'Astro', target: 'Svelte',        strength: 0.3 },
-  { source: 'Angular', target: 'Tailwind',    strength: 0.3 },
-
-  // Backend -> DB connections
-  { source: 'Node.js', target: 'MongoDB',     strength: 0.7 },
-  { source: 'Node.js', target: 'PostgreSQL',  strength: 0.65 },
-  { source: 'Node.js', target: 'Redis',       strength: 0.6 },
-  { source: 'Node.js', target: 'MySQL',       strength: 0.5 },
-  { source: 'Express', target: 'Node.js',     strength: 0.9 },
-
-  { source: 'Django', target: 'PostgreSQL',   strength: 0.85 },
-  { source: 'Django', target: 'MySQL',        strength: 0.6 },
-  { source: 'Django', target: 'SQLite',       strength: 0.7 },
-  { source: 'Flask', target: 'PostgreSQL',    strength: 0.6 },
-  { source: 'Flask', target: 'SQLite',        strength: 0.65 },
-  { source: 'FastAPI', target: 'PostgreSQL',  strength: 0.7 },
-  { source: 'FastAPI', target: 'MongoDB',     strength: 0.5 },
-
-  { source: 'Spring Boot', target: 'PostgreSQL', strength: 0.75 },
-  { source: 'Spring Boot', target: 'MySQL',      strength: 0.7 },
-  { source: 'Spring Boot', target: 'Redis',      strength: 0.5 },
-  { source: '.NET', target: 'PostgreSQL',    strength: 0.6 },
-  { source: '.NET', target: 'MySQL',         strength: 0.55 },
-  { source: '.NET', target: 'Redis',         strength: 0.45 },
-
-  // DevOps connections
-  { source: 'Docker', target: 'Kubernetes',    strength: 0.95 },
-  { source: 'Docker', target: 'AWS',           strength: 0.7 },
-  { source: 'Docker', target: 'Nginx',         strength: 0.6 },
-  { source: 'Docker', target: 'Node.js',       strength: 0.5 },
-  { source: 'Docker', target: 'Django',        strength: 0.4 },
-  { source: 'Docker', target: 'Spring Boot',   strength: 0.5 },
-
-  { source: 'Kubernetes', target: 'AWS',       strength: 0.8 },
-  { source: 'Kubernetes', target: 'Terraform', strength: 0.7 },
-  { source: 'Kubernetes', target: 'Nginx',     strength: 0.5 },
-
-  { source: 'AWS', target: 'DynamoDB',          strength: 0.9 },
-  { source: 'AWS', target: 'Terraform',         strength: 0.85 },
-  { source: 'AWS', target: 'GitHub Actions',    strength: 0.5 },
-
-  { source: 'GitHub Actions', target: 'Docker', strength: 0.7 },
-  { source: 'GitHub Actions', target: 'Node.js', strength: 0.5 },
-  { source: 'GitHub Actions', target: 'Next.js', strength: 0.4 },
-
-  { source: 'Terraform', target: 'Nginx',     strength: 0.4 },
-
-  // Mobile
-  { source: 'Flutter', target: 'Kotlin',       strength: 0.3 },
-  { source: 'Flutter', target: 'Swift',        strength: 0.3 },
-  { source: 'React Native', target: 'Node.js', strength: 0.4 },
-
-  // Cross-cutting
-  { source: 'Rust', target: 'Docker',          strength: 0.3 },
-  { source: 'Go', target: 'Docker',            strength: 0.6 },
-  { source: 'Go', target: 'Kubernetes',        strength: 0.7 },
-  { source: 'Go', target: 'Terraform',         strength: 0.5 },
-
-  { source: 'Redis', target: 'Docker',         strength: 0.5 },
-  { source: 'PostgreSQL', target: 'Docker',    strength: 0.5 },
-  { source: 'MongoDB', target: 'Docker',       strength: 0.45 },
-
-  { source: 'Next.js', target: 'Tailwind',    strength: 0.6 },
-  { source: 'Nuxt', target: 'Tailwind',       strength: 0.5 },
-
-  { source: 'Nginx', target: 'Node.js',       strength: 0.55 },
-  { source: 'Nginx', target: 'Django',        strength: 0.5 },
-  { source: 'Nginx', target: 'Flask',         strength: 0.45 },
-];
+/* ── Aliases for backward compatibility ── */
+const CATEGORIES = GRAPH_CONFIG.categories;
+const NODES_DATA = GRAPH_CONFIG.nodes;
+const LINKS_DATA = GRAPH_CONFIG.links;
 
 /* =============================================
    SETUP
